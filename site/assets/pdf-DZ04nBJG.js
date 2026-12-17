@@ -1,0 +1,14 @@
+var e=new TextEncoder;function t(e){if(e[0]!==255||e[1]!==216)return null;let t=2;for(;t+9<e.length;){if(e[t]!==255)return null;let n=e[t+1],r=e[t+2]<<8|e[t+3];if(n>=192&&n<=207&&n!==196&&n!==200&&n!==204)return{height:e[t+5]<<8|e[t+6],width:e[t+7]<<8|e[t+8]};t+=2+r}return null}function n(n,r,i){let a=t(n);if(!a)throw Error(`not a JPEG image`);let o=Math.max(1,Math.round(r*100)/100),s=Math.max(1,Math.round(i*100)/100),c=`q ${o} 0 0 ${s} 0 0 cm /Im0 Do Q`,l=[],u=[],d=0,f=t=>{let n=typeof t==`string`?e.encode(t):t;l.push(n),d+=n.length},p=(e,t)=>{u[e]=d,f(`${e} 0 obj\n`);for(let e of t)f(e);f(`
+endobj
+`)};f(`%PDF-1.4
+%âãÏÓ
+`),p(1,[`<< /Type /Catalog /Pages 2 0 R >>`]),p(2,[`<< /Type /Pages /Kids [3 0 R] /Count 1 >>`]),p(3,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${o} ${s}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`]),p(4,[`<< /Type /XObject /Subtype /Image /Width ${a.width} /Height ${a.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${n.length} >>\nstream\n`,n,`
+endstream`]),p(5,[`<< /Length ${c.length} >>\nstream\n${c}\nendstream`]);let m=d;f(`xref
+0 6
+0000000000 65535 f 
+`);for(let e=1;e<=5;e++)f(`${String(u[e]).padStart(10,`0`)} 00000 n \n`);f(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${m}\n%%EOF\n`);let h=new Uint8Array(d),g=0;for(let e of l)h.set(e,g),g+=e.length;return h}function r(n){if(!n.length)throw Error(`no page`);let r=[],i=[],a=0,o=t=>{let n=typeof t==`string`?e.encode(t):t;r.push(n),a+=n.length},s=(e,t)=>{i[e]=a,o(`${e} 0 obj\n`);for(let e of t)o(e);o(`
+endobj
+`)},c=e=>3+e*3;o(`%PDF-1.4
+%âãÏÓ
+`),s(1,[`<< /Type /Catalog /Pages 2 0 R >>`]),s(2,[`<< /Type /Pages /Kids [${n.map((e,t)=>`${c(t)} 0 R`).join(` `)}] /Count ${n.length} >>`]),n.forEach((e,n)=>{let r=t(e.jpeg);if(!r)throw Error(`page ${n+1}: not a JPEG image`);let i=Math.max(1,Math.round(e.w*100)/100),a=Math.max(1,Math.round(e.h*100)/100),o=`q ${i} 0 0 ${a} 0 0 cm /Im0 Do Q`,l=c(n);s(l,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${i} ${a}] /Resources << /XObject << /Im0 ${l+1} 0 R >> >> /Contents ${l+2} 0 R >>`]),s(l+1,[`<< /Type /XObject /Subtype /Image /Width ${r.width} /Height ${r.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${e.jpeg.length} >>\nstream\n`,e.jpeg,`
+endstream`]),s(l+2,[`<< /Length ${o.length} >>\nstream\n${o}\nendstream`])});let l=3+n.length*3,u=a;o(`xref\n0 ${l}\n0000000000 65535 f \n`);for(let e=1;e<l;e++)o(`${String(i[e]).padStart(10,`0`)} 00000 n \n`);o(`trailer\n<< /Size ${l} /Root 1 0 R >>\nstartxref\n${u}\n%%EOF\n`);let d=new Uint8Array(a),f=0;for(let e of r)d.set(e,f),f+=e.length;return d}export{r as n,n as t};

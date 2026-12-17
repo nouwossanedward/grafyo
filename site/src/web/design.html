@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grafyo Design</title>
+    <link rel="icon" href="/grafyo/assets/icon-32-DnSyUbEI.png" />
+    <script type="module" crossorigin src="/grafyo/assets/design-CpC7vSwG.js"></script>
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/chart-uqshtJLm.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/i18n-Hrm5OjbJ.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/svg-DGUKxr9E.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/pptx-deck-UEmdmn1U.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/periods-BkIXiIgG.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/account-ui-BnauQ3Sb.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/jszip.min-4XLkCSST.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/xlsx-DfdnSAFt.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/samples-DmuRByvU.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/compose-D2rptedw.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/model-CB0roCCN.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/assist-targets-W4nR4rwK.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/cloud-web-4aHzh_7Y.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/pdf-DZ04nBJG.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/info-editor-BlsXAVLg.js">
+    <link rel="stylesheet" crossorigin href="/grafyo/assets/assist-targets-BP7NhDaz.css">
+    <link rel="stylesheet" crossorigin href="/grafyo/assets/design-BTceA_1o.css">
+  </head>
+  <body>
+    <header class="web-header">
+      <div class="web-brand" data-i18n-skip><strong>Grafyo</strong> <span>Design</span></div>
+      <div class="web-project">
+        <select id="project-select" aria-label="Report" data-i18n-skip></select>
+        <a id="back-to-web" class="header-link" href="./app.html">Charts of the report</a>
+      </div>
+      <button id="assistant-open" hidden>AI assistant</button>
+      <button id="collab-open" hidden>Share and publish</button>
+      <p id="web-note" class="design-note" role="status" data-i18n-skip></p>
+      <select id="lang-select" class="web-lang"></select>
+    </header>
+    <main class="web-main">
+      <aside class="web-side">
+        <h2>Infographics</h2>
+        <ul id="info-list" class="doc-list" data-i18n-skip></ul>
+        <div class="side-actions">
+          <button id="info-new">New infographic</button>
+          <button id="info-from-file">From a data file</button>
+          <input id="file-input" type="file" accept=".csv,.txt,.xlsx" hidden />
+        </div>
+        <h2>Canvases</h2>
+        <ul id="canvas-list" class="doc-list" data-i18n-skip></ul>
+        <div class="side-actions">
+          <button id="canvas-new">New canvas</button>
+          <button id="canvas-from-charts">Canvas from the report's charts</button>
+        </div>
+      </aside>
+      <section id="editor" class="design-editor">
+        <p class="hint">Choose or create an infographic or a canvas.</p>
+      </section>
+    </main>
+
+    <dialog id="assistant" class="web-panel collab">
+      <h2>AI assistant</h2>
+      <div id="assistant-body"></div>
+      <div class="actions"><button id="assistant-close">Close</button></div>
+    </dialog>
+    <dialog id="collab" class="web-panel collab">
+      <h2>Share and publish</h2>
+      <div id="collab-body"></div>
+      <div class="actions"><button id="collab-close">Close</button></div>
+    </dialog>
+    <div id="present" class="present-layer" hidden>
+      <div id="present-stage" class="present-stage"></div>
+      <div class="present-controls">
+        <button id="present-prev" aria-label="Previous" title="Previous">‹</button>
+        <span id="present-count" data-i18n-skip></span>
+        <button id="present-next" aria-label="Next" title="Next">›</button>
+        <button id="present-overview">Overview</button>
+        <button id="present-resume" hidden>Back to the path</button>
+        <button id="present-notes-toggle">Presenter mode</button>
+        <button id="present-close" aria-label="Close" title="Close">✕</button>
+      </div>
+      <aside id="present-notes" class="present-notes" hidden>
+        <h3>Notes</h3>
+        <p id="present-notes-text" data-i18n-skip></p>
+        <h3>Next view</h3>
+        <p id="present-next-title" data-i18n-skip></p>
+        <p id="present-timer" class="timer" data-i18n-skip></p>
+      </aside>
+    </div>
+  </body>
+</html>

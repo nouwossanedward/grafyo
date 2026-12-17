@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grafyo — Privacy Policy</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 42rem; margin: 3rem auto; padding: 0 1.25rem; color: #1a1a1a; background: #fff;
+    }
+    @media (prefers-color-scheme: dark) { body { color: #e8e8e8; background: #161616; } a { color: #7ab7ff; } }
+    h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+    .muted { color: #777; font-size: 0.9rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Grafyo — Privacy Policy</h1>
+  <p class="muted">Last updated: 20 September 2026</p>
+
+  <p>
+    Grafyo is a proprietary Microsoft Office add-in. It ships in two parts: a
+    <strong>PowerPoint</strong> add-in that turns chart definitions into native,
+    editable PowerPoint shapes, and a smaller <strong>Excel</strong> companion
+    ("Grafyo Link") that turns the range you have selected into a chart
+    configuration you can paste into PowerPoint. Both are designed to keep your data
+    with you, and this policy covers both.
+  </p>
+
+  <h2>What data Grafyo handles in PowerPoint</h2>
+  <p>
+    The chart data and settings you enter are processed <strong>entirely inside your
+    PowerPoint client</strong> to draw shapes on your slide. Grafyo persists a
+    chart's configuration in a shape tag <em>inside your own document</em> (so a chart
+    can be re-edited later) and — only when you press <em>Save style to deck</em> — a
+    small style record in the presentation's own custom XML, so that a branded deck
+    keeps its look when you send the file on.
+  </p>
+  <p>
+    On your device, in your browser's <code>localStorage</code>, it keeps your saved
+    templates, your style defaults and small interface preferences. If you run the
+    add-in's built-in diagnostics, a log of that run is kept in the same place, so that
+    a run which crashes the pane can still be downloaded afterwards. None of it leaves
+    your device.
+  </p>
+
+  <h2>What data Grafyo handles in Excel</h2>
+  <p>
+    The Excel companion is a one-way bridge into PowerPoint. When you press
+    <em>Generate from selection</em> it reads the values of the range you have selected,
+    converts them into a chart configuration, and shows that configuration in the pane;
+    <em>Copy</em> places it on your clipboard so you can paste it into Grafyo in
+    PowerPoint. All of that happens <strong>inside your Excel client</strong>. The
+    companion does not write to your workbook and stores nothing on your device.
+  </p>
+
+  <h2>What we do not do</h2>
+  <ul>
+    <li>We do <strong>not</strong> transmit your slides, workbooks, chart data, or documents to any server we control.</li>
+    <li>The optional AI rewording sends only the text of the commentaries you ask it to reword to
+      Anthropic's API, with the API key you enter, and only when you press the button. The optional
+      AI report-model assistant sends only your description of the report and the column names of
+      the file you loaded — never its figures. The key is kept in your browser's storage on your
+      own device.</li>
+    <li><strong>Grafyo Cloud</strong> (optional, in the version served from Cloudflare): if you create an
+      account, Grafyo keeps your e-mail address, your name, a salted hash of your password (never the
+      password itself), the reports you choose to keep in the cloud and the licences you activate, in a
+      Cloudflare D1 database. Requests go only to Grafyo's own <code>/api</code> on the same site, with a
+      session token kept in your browser. You can erase your account and your reports at any time from
+      the account panel. Without an account, nothing is sent.</li>
+    <li><strong>Publications</strong> (Grafyo Cloud): a report, an infographic or a canvas you publish is
+      a copy kept until you revoke it or delete the report; comments and the saved versions of a report
+      (the last 50) are kept with it. If — and only if — the author of a publication turns on audience
+      counting, its readers are counted without cookies and without keeping their address: a random
+      number for the browser tab, turned into a pseudonym that changes every day; readers who send
+      Do Not Track or Global Privacy Control, or click "Do not count me", are never counted. These counts
+      are erased after 180 days.</li>
+    <li><strong>Linked data sources</strong> (Grafyo Cloud): when you link a chart to a web address or a
+      Google Sheet, Grafyo Cloud reads that data source for you — on your request, or on the schedule you
+      set — and keeps only a fingerprint (hash) of what it read, with the link's settings, in your report.
+      Addresses of the local network are refused.</li>
+    <li><strong>AI assistant</strong> (Grafyo Cloud, when its operator turns it on): the text or image you
+      send with an assistant request goes to Anthropic (api.anthropic.com) to produce the answer; Grafyo
+      shows you what will be sent before sending it. Grafyo keeps a count of requests per person and day,
+      never their content.</li>
+    <li>We do <strong>not</strong> use advertising or tracking cookies, and Grafyo itself counts no one
+      unless a publication's author asks for it, as above.</li>
+    <li>We do <strong>not</strong> sell or share any personal information — we don't collect any.</li>
+  </ul>
+
+  <h2>Hosting</h2>
+  <p>
+    The static files of both add-ins (scripts, icons, both task panes, this page) are
+    served over HTTPS from <code>nouwossanedward.github.io</code>, hosted on
+    GitHub Pages. As with any website, the host may record standard technical request
+    logs (e.g. IP address, timestamp) for security and reliability. Grafyo itself
+    adds no additional collection on top of that.
+  </p>
+  <p>
+    Besides loading its own files from that host, the PowerPoint pane makes one request
+    of its own: when it opens it reads a small <code>build.json</code> from the same
+    host, so it can tell you when the pane you have open is older than the deployed
+    site. Nothing about you or your document is sent with it. Those files, Microsoft's
+    Office.js library, described next, and — only if you use it — the optional AI
+    rewording, which sends the commentary text you ask it to reword to Anthropic's API
+    (<code>api.anthropic.com</code>) with your own key, and — only if you sign in — Grafyo Cloud's
+    <code>/api</code>, are the only network requests
+    either add-in makes.
+  </p>
+
+  <h2>Third-party services</h2>
+  <p>
+    Inside PowerPoint and Excel, the add-in loads Microsoft's Office.js library from
+    Microsoft's content delivery network, and runs within the Microsoft Office platform,
+    which is governed by Microsoft's own privacy terms.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions about this policy can be sent to the owner of Grafyo, Mawuli Comlan
+    NOUWOSSAN, through the GitHub account
+    <a href="https://github.com/nouwossanedward">github.com/nouwossanedward</a>.
+  </p>
+</body>
+</html>

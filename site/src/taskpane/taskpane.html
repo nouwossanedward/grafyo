@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grafyo</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script type="module" crossorigin src="/grafyo/assets/taskpane-BURt2YUz.js"></script>
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/chart-uqshtJLm.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/svg-DGUKxr9E.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/pptx-deck-UEmdmn1U.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/samples-DmuRByvU.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/datasheet-BRwy8CHf.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/i18n-Hrm5OjbJ.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/periods-BkIXiIgG.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/monthly-update-C-aO5CnU.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/account-ui-BnauQ3Sb.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/jszip.min-4XLkCSST.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/xlsx-DfdnSAFt.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/pdf-DZ04nBJG.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/compose-D2rptedw.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/commentary-ui-BViuY9_f.js">
+    <link rel="stylesheet" crossorigin href="/grafyo/assets/datasheet-BNj-wTn1.css">
+  </head>
+  <body>
+    <header class="pane-header">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="head-text">
+        <h1>Grafyo</h1>
+        <p class="tagline">Native, editable PowerPoint charts</p>
+        <!-- Which build is actually running. PowerPoint caches the pane hard,
+             so without this "reload and retry" is unverifiable. -->
+        <p class="build-stamp" id="build-stamp" title="Build running in this pane"></p>
+      </div>
+      <!-- Language of the pane: French, English, Arabic (right to left), Spanish.
+           Filled by mountLanguagePicker; the names stay in their own language. -->
+      <select class="lang-select" id="lang-select" data-i18n-skip></select>
+    </header>
+
+    <!-- Top-level mode switch: charts are the main flow; Elements / Agenda /
+         Automation are separate tools that get their own tab. -->
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="chart" role="tab">Chart</button>
+      <button class="tab" data-tab="data" role="tab">Data</button>
+      <button class="tab" data-tab="studio" role="tab">Studio</button>
+      <button class="tab" data-tab="commentary" role="tab">Commentary</button>
+      <button class="tab" data-tab="elements" role="tab">Elements</button>
+      <button class="tab" data-tab="agenda" role="tab">Agenda</button>
+      <button class="tab" data-tab="report" role="tab">Report</button>
+      <button class="tab" data-tab="automation" role="tab">Automation</button>
+    </nav>
+
+    <!-- Pane-wide status. NOT in the action bar: that bar belongs to the Chart
+         tab and is hidden elsewhere, which would take every "Working…",
+         "Failed:" and progress count on the Elements/Agenda/Automation tabs
+         down with it. Inserting is slow enough on the web that silence reads
+         as broken. -->
+    <div class="status-strip" id="status-strip" hidden>
+      <div class="status-bar" id="status-bar" hidden><i></i></div>
+      <p class="status-line">
+        <span class="hint" id="host-note" role="status" aria-live="polite"></span
+        ><span class="status-elapsed" id="status-elapsed" aria-hidden="true"></span
+        ><!-- Shown only while an action is in flight. PowerPoint cannot abort a
+             sync already handed to it, so this stops at the next batch boundary
+             — see requestStop(). -->
+        <button type="button" class="status-stop" id="status-stop" hidden>Stop</button>
+      </p>
+    </div>
+
+    <div class="scroll">
+      <!-- THE TICK — the SSF signature, and the pane's ONE orange. It marks
+           where reading starts without taking room. Placed once here rather
+           than above every section heading: only one tab panel is visible at a
+           time, so one tick is one per view, and a tick over each of seven
+           sections would be seven oranges in a glance and none of them a
+           signal. Decorative only, so it is hidden from assistive tech. -->
+      <span class="tick" aria-hidden="true"></span>
+      <div id="selection-banner" class="banner" style="display: none">
+        A Grafyo chart is selected on the slide.
+        <button id="selection-banner-load">Edit it</button>
+      </div>
+
+      <!-- ── CHART ──────────────────────────────────────────────── -->
+      <div class="tab-panel active" data-panel="chart">
+        <details class="section acc" id="type-acc" open>
+          <summary><span class="acc-title">1 · Chart type</span><span class="acc-sub" id="type-sub"></span></summary>
+          <div class="acc-body">
+            <div class="type-search">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5 14 14" />
+              </svg>
+              <input
+                type="text"
+                id="type-search-input"
+                placeholder="Search chart types…"
+                aria-label="Search chart types"
+              />
+            </div>
+            <div id="gallery"></div>
+            <p class="no-type-result" id="type-noresult" style="display: none">No chart type matches that search.</p>
+            <div class="element-row" style="margin-top: 8px">
+              <select id="template-list" aria-label="Saved templates"></select>
+              <button id="template-save">Save as template</button>
+              <button id="template-delete">Delete</button>
+            </div>
+            <!--
+              NAMING A TEMPLATE, INLINE. This used to call `prompt()`, which the
+              pane must not do: it runs in an Office iframe, where a native modal
+              blocks the HOST as well as the pane. The file had already made that
+              argument for `confirm()` — see `offerOwnSlide`, "A PROMISE ROUND A
+              PAIR OF BUTTONS rather than confirm()" — and this call site was
+              simply missed.
+            -->
+            <div class="element-row" id="template-name-row" hidden style="margin-top: 8px">
+              <input
+                id="template-name"
+                type="text"
+                maxlength="60"
+                placeholder="Template name"
+                aria-label="Template name"
+              />
+              <button id="template-name-ok">Save</button>
+              <button id="template-name-cancel">Cancel</button>
+            </div>
+          </div>
+        </details>
+
+        <section class="section">
+          <h2>2 · Data</h2>
+          <label class="field">Chart title <input type="text" id="chart-title" placeholder="optional" /></label>
+          <details class="rows-help">
+            <summary>Paste straight from Excel — special data rows</summary>
+            <p class="hint" id="sheet-hint">
+              Rows are recognised by name: <code>e</code> cell = waterfall total, <code>100%=</code> row = 100%-chart
+              denominator, <code>X extent</code> row = Mekko widths,
+              <code>X</code>/<code>Y</code>/<code>Size</code>/<code>Group</code> rows = scatter &amp; bubble,
+              <code>Start</code>/<code>End</code>/<code>Milestone</code> rows = Gantt.
+            </p>
+          </details>
+          <div id="datasheet"></div>
+          <!-- Values that look like typing slips (src/core/data-checks.ts). -->
+          <ul id="data-checks" class="data-checks" aria-live="polite" data-i18n-skip></ul>
+        </section>
+
+        <details class="section acc" open>
+          <summary><span class="acc-title">3 · Decorations</span></summary>
+          <div class="acc-body">
+            <div id="options" class="options"></div>
+          </div>
+        </details>
+
+        <details class="section acc" open>
+          <summary><span class="acc-title">Preview &amp; size</span></summary>
+          <div class="acc-body">
+            <div class="element-row">
+              <label
+                >Size
+                <input
+                  type="number"
+                  id="chart-w"
+                  value="480"
+                  min="80"
+                  aria-label="Chart width in points"
+                  style="width: 52px"
+                />
+                ×
+                <input
+                  type="number"
+                  id="chart-h"
+                  value="300"
+                  min="60"
+                  aria-label="Chart height in points"
+                  style="width: 52px"
+                />
+                pt</label
+              >
+              <label><input type="checkbox" id="auto-update" /> Auto-update chart</label>
+              <label
+                title="Insert one picture instead of native shapes. Use only for very dense charts that PowerPoint on the web can't draw as shapes — the picture is not editable, ignores the deck theme, blurs when rescaled, and is invisible to screen readers below PowerPointApi 1.10. Explode to native shapes turns it back."
+                ><input type="checkbox" id="render-image" /> Insert as picture</label
+              >
+            </div>
+            <div id="preview" class="preview"></div>
+            <p class="hint" id="drag-hint">Hover a bar to find its cell; drag the top of a bar to change its value.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- ── ELEMENTS ───────────────────────────────────────────── -->
+      <div class="tab-panel" data-panel="elements">
+        <section class="section">
+          <h2>Elements</h2>
+          <div class="el-grid">
+            <div class="el-card">
+              <div class="el-top">
+                <span class="el-name">Harvey ball</span
+                ><button id="harvey-insert" class="el-insert" disabled>Insert</button>
+              </div>
+              <div class="el-body">
+                <label class="el-ctl"
+                  >Fill <input type="range" id="harvey-pct" min="0" max="100" value="75" />
+                  <span id="harvey-val">75%</span></label
+                >
+                <span id="harvey-preview" class="element-preview"></span>
+              </div>
+            </div>
+            <div class="el-card">
+              <div class="el-top">
+                <span class="el-name">Checkbox</span
+                ><button id="check-insert" class="el-insert" disabled>Insert</button>
+              </div>
+              <div class="el-body">
+                <label class="el-ctl"
+                  >State
+                  <select id="check-state">
+                    <option value="yes">✓ yes</option>
+                    <option value="no">✗ no</option>
+                    <option value="partial">– partial</option>
+                  </select>
+                </label>
+                <span id="check-preview" class="element-preview"></span>
+              </div>
+            </div>
+            <div class="el-card">
+              <div class="el-top">
+                <span class="el-name">Process flow</span
+                ><button id="flow-insert" class="el-insert" disabled>Insert</button>
+              </div>
+              <div class="el-body el-col">
+                <div class="el-ctl-row">
+                  <input
+                    type="text"
+                    id="flow-steps"
+                    class="el-grow"
+                    value="Scope, Design, Build, Launch"
+                    aria-label="Process-flow steps"
+                  />
+                  <label>step <input type="number" id="flow-highlight" min="0" value="2" style="width: 38px" /></label>
+                </div>
+                <div id="flow-preview" class="element-flow-preview"></div>
+              </div>
+            </div>
+            <div class="el-card">
+              <div class="el-top">
+                <span class="el-name">KPI tile</span><button id="kpi-insert" class="el-insert" disabled>Insert</button>
+              </div>
+              <div class="el-body el-col">
+                <div class="el-ctl-row">
+                  <input type="text" id="kpi-label" value="Revenue" style="width: 84px" aria-label="KPI label" />
+                  <input type="text" id="kpi-value" value="€4.2m" style="width: 64px" aria-label="KPI value" />
+                  <input type="text" id="kpi-delta" value="+12% vs LY" style="width: 92px" aria-label="KPI delta" />
+                  <label title="Down is good (costs, churn)"><input type="checkbox" id="kpi-down-good" /> ↓ good</label>
+                </div>
+                <div id="kpi-preview" class="element-tile-preview"></div>
+              </div>
+            </div>
+            <div class="el-card">
+              <div class="el-top">
+                <span class="el-name">Table from datasheet</span
+                ><button id="table-insert" class="el-insert" disabled>Insert</button>
+              </div>
+              <div class="el-body">
+                <label class="el-ctl"><input type="checkbox" id="table-total" /> Total row</label>
+              </div>
+            </div>
+          </div>
+          <p class="hint">
+            Cells accept <code>[hb:0.75]</code> harvey balls, <code>[up]</code>/<code>[down]</code>/<code>[flat]</code>
+            arrows, <code>[good]</code>/<code>[bad]</code> colors.
+          </p>
+        </section>
+      </div>
+
+      <!-- ── AGENDA ─────────────────────────────────────────────── -->
+      <div class="tab-panel" data-panel="agenda">
+        <section class="section">
+          <h2>Agenda</h2>
+          <p class="hint">
+            One chapter per line. Inserts one agenda slide per chapter (appended at the end of the deck — move them into
+            place), each with its chapter highlighted.
+          </p>
+          <textarea
+            id="agenda-chapters"
+            aria-label="Agenda chapters, one per line"
+            rows="4"
+            placeholder="Introduction&#10;Market overview&#10;Strategy&#10;Financials"
+          ></textarea>
+          <div id="agenda-preview" class="preview agenda-preview"></div>
+          <div class="actions">
+            <button id="agenda-insert" class="primary" disabled>Insert agenda slides</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ── COMMENTARY: figures commentary of the charts, placed on the slides ── -->
+      <!-- ── DATA (raw export → storyboard) ─────────────────────── -->
+      <div class="tab-panel" data-panel="data">
+        <section class="section">
+          <h2>Import a data file</h2>
+          <p class="hint">
+            Drop an Excel or CSV export: Grafyo reads its columns, then proposes the slides worth showing, with their
+            action titles. Every figure is computed from the file, which stays in this browser.
+          </p>
+          <label id="data-drop" class="data-drop" tabindex="0">
+            <input id="data-file" type="file" accept=".xlsx,.csv,.txt,.tsv" hidden />
+            <span>Drop a file here or click to choose one</span>
+          </label>
+          <p id="data-status" class="hint" data-i18n-skip></p>
+        </section>
+        <section class="section" id="data-columns-section" hidden>
+          <h2>Columns</h2>
+          <div id="data-profile"></div>
+        </section>
+        <section class="section" id="data-choices-section" hidden>
+          <h2>Confirm the analysis</h2>
+          <p class="hint">
+            Grafyo read the file this way. Keep its recommended answers or choose others: the proposed slides follow
+            your choices.
+          </p>
+          <div class="template-row">
+            <label for="data-template">Report model</label>
+            <select id="data-template"></select>
+          </div>
+          <p id="data-template-note" class="hint" data-i18n-skip></p>
+          <div id="data-choices"></div>
+          <details class="ai-option">
+            <summary>Save, share or draft a model</summary>
+            <p class="hint">
+              A model keeps your answers and the slides you kept, in order — never a figure. Apply it next month to the
+              new file, or send it to a colleague.
+            </p>
+            <div class="ask-row">
+              <input
+                id="data-template-name"
+                type="text"
+                placeholder="Name of the model"
+                aria-label="Name of the model"
+              />
+              <button id="data-template-save">Save</button>
+            </div>
+            <div class="actions">
+              <button id="data-template-export">Export</button>
+              <button id="data-template-import">Import</button>
+              <input id="data-template-file" type="file" accept=".json" aria-label="Import a model" hidden />
+            </div>
+            <p class="hint">
+              Or describe the report you want: Claude drafts a model from the column names only (your Anthropic key, set
+              in the Commentary tab). You confirm it like any other.
+            </p>
+            <textarea
+              id="data-brief"
+              rows="3"
+              dir="auto"
+              aria-label="Describe the report"
+              placeholder="e.g. Monthly sales review by region, gap to budget first"
+            ></textarea>
+            <div class="actions">
+              <button id="data-brief-go">Draft the model with AI</button>
+            </div>
+          </details>
+          <div class="actions">
+            <button id="data-confirm" class="primary">Confirm and propose the slides</button>
+          </div>
+        </section>
+        <section class="section" id="account-section">
+          <h2>Grafyo account</h2>
+          <div id="account-root"></div>
+        </section>
+        <section class="section" id="data-slides-section" hidden>
+          <h2>Proposed slides</h2>
+          <div class="actions">
+            <button id="data-insert" class="primary" disabled>Insert the selected slides</button>
+          </div>
+          <div id="data-slides"></div>
+        </section>
+      </div>
+
+      <!-- ── STUDIO (drag-and-drop report design) ─────────────────── -->
+      <div class="tab-panel" data-panel="studio">
+        <section class="section">
+          <h2>Report studio</h2>
+          <p class="hint">
+            Build each slide by dropping tokens: an intention, then axes, a comparison and the dressing. Tokens the file
+            cannot support are greyed; the miniature redraws at each drop.
+          </p>
+          <div id="studio-root"></div>
+        </section>
+      </div>
+
+      <div class="tab-panel" data-panel="commentary">
+        <section class="section">
+          <h2>Commentary of the whole deck</h2>
+          <p class="hint">
+            Writes the commentary of every Grafyo chart in the deck — its latest value, the change over a month and a
+            year, the gap to budget — then places each one under its chart. Next month, the same boxes are updated in
+            place. Every figure is computed from the data; nothing missing is filled in.
+          </p>
+          <div class="actions">
+            <button id="deck-commentary-write" class="primary" disabled>Write the commentaries</button>
+            <button id="deck-commentary-place" class="primary" disabled>Place on the slides</button>
+          </div>
+          <div id="deck-commentary" class="deck-commentary"></div>
+          <details class="ai-option">
+            <summary>AI rewording (option)</summary>
+            <p class="hint">
+              Rewords the commentaries above in a more natural style with Claude, using your own Anthropic API key. Only
+              the commentary text is sent; a rewording that changes or adds a figure is refused and the computed text
+              stays. The key is kept in this browser only.
+            </p>
+            <input
+              id="ai-key"
+              type="password"
+              placeholder="Anthropic API key"
+              aria-label="Anthropic API key"
+              autocomplete="off"
+            />
+            <div class="actions">
+              <button id="ai-reword" disabled>Reword with AI</button>
+            </div>
+          </details>
+        </section>
+        <section class="section">
+          <h2>Ask the data</h2>
+          <p class="hint">
+            A question about the chart open in the editor — the largest rise, the maximum, the average, the total, the
+            growth. The answer is calculated; a question it does not understand gets examples, not a guess.
+          </p>
+          <div class="ask-row">
+            <input id="ask-question" type="text" placeholder="e.g. What is the largest rise?" aria-label="Question" />
+            <button id="ask-go">Ask</button>
+          </div>
+          <p id="ask-answer" class="ask-answer" dir="auto" data-i18n-skip></p>
+        </section>
+        <section class="section">
+          <h2>Commentary of this chart</h2>
+          <p class="hint">The chart open in the editor, in the pane's language. Edit it freely before copying.</p>
+          <div class="actions">
+            <button id="commentary-write">Write the commentary</button>
+            <button id="commentary-copy" disabled>Copy</button>
+          </div>
+          <textarea id="commentary-text" rows="4" dir="auto" aria-label="Commentary" data-i18n-skip></textarea>
+        </section>
+      </div>
+
+      <!-- ── REPORT (monthly update) ────────────────────────────── -->
+      <div class="tab-panel" data-panel="report">
+        <section class="section">
+          <h2>Monthly update</h2>
+          <p class="hint">
+            Moves every Grafyo chart of the deck one month on: axis months and titles advance, known values are carried
+            over, and you enter only the new ones.
+          </p>
+          <div class="actions">
+            <button id="monthly-prepare" class="primary" disabled>Prepare the update</button>
+          </div>
+          <div id="monthly-plan" class="monthly-plan"></div>
+          <div class="actions">
+            <button id="monthly-apply" class="primary" disabled>Apply to the report</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ── AUTOMATION ─────────────────────────────────────────── -->
+      <div class="tab-panel" data-panel="automation">
+        <!-- `id` so `TESTING_UI_NEEDS_OPT_IN` in app.ts can take this whole block
+             out of a published add-in without touching anything inside it. HIDDEN
+             rather than removed, deliberately: app.ts queries controls in here at
+             init, and `hidden` keeps those queries working while removing the
+             section from the ACCESSIBILITY TREE — which is the tree the round
+             driver reads, so the driver stops finding it too unless it opted in.
+             See `TESTING_UI_NEEDS_OPT_IN` for why that is the whole design. -->
+        <section class="section" id="testing-section">
+          <h2>Testing</h2>
+          <!-- The one control that starts a standard round, above everything, because
+               it is the one the owner presses. Every other button here is occasional;
+               this is the starred row of the standing test run and the thing he opens
+               the pane to do.
+
+               It is the ONE exception to the live-log-first rule below, and the size of
+               the exception is the reason it is allowed: that rule is about a log
+               sitting under "nine buttons and a paragraph", and this is one button and
+               no paragraph. Do not grow this group — anything added here comes out of
+               the log's visible space at the moment there is no second chance. -->
+          <div class="run-group">
+            <div class="actions">
+              <button
+                id="demo-round"
+                disabled
+                title="One click: ask the host the probe's questions, then run the self-test, and save both in a single file. The demo deck stays a separate button on purpose — its shape path has to start on a fresh deck."
+              >
+                Probe, then self-test
+              </button>
+            </div>
+          </div>
+          <!-- The live log comes FIRST, above the controls that start a run.
+               Ordering inside the box (newest at the top) fixes where the last
+               line is; this fixes whether the box is on screen at all. A crash
+               leaves you whatever pixels were showing — no scrolling, no
+               clicking, often a dialog over half the pane — and a log sitting
+               under nine buttons and a paragraph is a log you have to scroll to
+               before you can photograph it. The buttons are pressed once, at
+               the start; the log is read at the moment there is no second
+               chance. -->
+          <div class="steps-head">
+            <span id="demo-steps-label">Live steps — newest first</span>
+            <button id="demo-steps-copy" class="linkish" title="Copy every line below to the clipboard">Copy</button>
+            <button id="demo-steps-clear" class="linkish" title="Empty the list">Clear</button>
+          </div>
+          <!-- `role="log"` IS WHAT MAKES THE NAME BELOW COUNT. A bare `<pre>` maps
+               to the `generic` role, and ARIA PROHIBITS `aria-label` on `generic`
+               — so the name was discarded rather than merely ignored, and this
+               live region reached a screen reader unnamed while validators
+               (axe-core's `aria-prohibited-attr`) flag it outright. AppSource
+               validation tests accessibility, so that is a shipping gate.
+
+               `log` rather than `region` or `status`: this is exactly what ARIA
+               describes as a log — new information added in a meaningful order,
+               old information dropping off — it permits a name, and unlike
+               `region` it is not a landmark, so it does not add a stop to the
+               landmark list for a diagnostic panel. `tabindex` stays because the
+               box scrolls and a keyboard user has to be able to reach it.
+
+               `aria-live="polite"` is kept although `log` already implies it: it
+               was here first, it is what the behaviour was verified against, and
+               an explicit value costs nothing where an implicit one depends on
+               the AT mapping the role correctly. -->
+          <pre
+            id="demo-steps"
+            class="steps"
+            tabindex="0"
+            role="log"
+            aria-live="polite"
+            aria-label="Live steps of the run in progress"
+          ></pre>
+          <!-- A rule, not a paragraph.
+               The six sentences that were here explained why the list is newest-first, why it
+               sits above the buttons, and that a crashed run can still be downloaded afterwards.
+               All true, and all of it reasoning the reader does not need: the list is visibly
+               newest-first, and the crashed-run button appears by itself when there is one to
+               press. Prose that justifies a layout to the person already looking at it is
+               weight on every visit for a fact worth knowing once. The design notes live in
+               docs/MANUAL.md, where somebody can go and find them. -->
+          <hr class="rule" />
+          <!-- Grouped, because a flat row of eight buttons cannot say which control
+               belongs to which action. `Path` only changes the demo deck; `Scenario` only
+               changes the self-test; and both sat between buttons they had nothing to do
+               with, so the pane read as one undifferentiated pile. Each group is one thing
+               you can run plus the settings that alter it, and the last two groups are the
+               ones that alter nothing. -->
+          <div class="run-group">
+            <h3 class="run-label">Demo deck</h3>
+            <p class="hint">
+              Every chart kind, plus key features and elements, on fresh slides at the end of the deck. Each chart stays
+              editable — delete the slides when you're done.
+            </p>
+            <div class="actions">
+              <button id="demo-insert" disabled>Insert demo deck</button>
+              <label
+                title="One file insert builds the whole deck as a .pptx and hands it over in one call; shape by shape draws it through Office.js. They fail in different ways, so 'both' runs each in turn into the same deck — one session, one log, directly comparable."
+                >Path
+                <select id="demo-path">
+                  <option value="file" selected>One file insert</option>
+                  <option value="shapes">Shape by shape</option>
+                  <option value="both">Both, one after the other</option>
+                </select></label
+              >
+            </div>
+          </div>
+
+          <div class="run-group">
+            <h3 class="run-label">Self-test</h3>
+            <p class="hint">
+              The twelve things the demo deck does not cover. A full round takes minutes and leaves its slides behind;
+              one scenario is seconds.
+            </p>
+            <div class="actions">
+              <button
+                id="demo-selftest"
+                disabled
+                title="Run the twelve things the demo deck does not cover: inserting on top of an earlier run, two slides claiming one slot, editing a chart on the visible slide, editing the chart you have selected, stopping a run part-way, adding charts to a slide that already has content, a deck-wide rescale, exploding a degraded picture, which selection call wedges the host, whether a selected shape survives an insert, whether a chart is actually visible, and whether a rasterise poisons the draw that follows it. Leaves its slides in the deck."
+              >
+                Run host self-test
+              </button>
+              <label
+                class="inline"
+                title="Run the whole battery, or one scenario plus the two inserts it needs. Picked-only scenarios are reachable here and nowhere else."
+                >Scenario
+                <select id="demo-scenario">
+                  <option value="">All</option>
+                </select></label
+              >
+            </div>
+          </div>
+
+          <div class="run-group">
+            <h3 class="run-label">Host probe</h3>
+            <p class="hint">
+              Twenty-six fixed questions about what this PowerPoint actually does, so the fake host every test runs
+              against can be checked against the real one.
+            </p>
+            <div class="actions">
+              <button
+                id="demo-probe"
+                title="Ask this PowerPoint a fixed list of questions and save what it answers, so the fake host used by every test can be checked against it"
+              >
+                Run host probe
+              </button>
+              <!-- "Probe, then self-test" used to sit here beside its half. It is at the
+                   TOP of the section now: it is what gets pressed, and grouping it with
+                   the probe put the common action three groups down behind two it
+                   supersedes. -->
+            </div>
+          </div>
+
+          <hr class="rule" />
+
+          <div class="run-group">
+            <h3 class="run-label">One experiment</h3>
+            <p class="hint">
+              A single question about this host, answered in seconds instead of a fourteen-minute round. Uses a scratch
+              slide and gives it straight back.
+            </p>
+            <div class="actions">
+              <select id="experiment-pick" title="Which question to put to this host"></select>
+              <button id="experiment-run" title="Ask this one question and show what the host answered">Ask it</button>
+            </div>
+          </div>
+
+          <hr class="rule" />
+
+          <div class="run-group">
+            <h3 class="run-label">After a run</h3>
+            <div class="actions">
+              <button id="demo-log" disabled title="Save the last run's report as JSON">Download run log</button>
+              <button
+                id="demo-crashlog"
+                hidden
+                title="A run recorded here never reported finishing — save the steps it managed to write"
+              >
+                Download the crashed run
+              </button>
+              <button
+                id="demo-tidy"
+                disabled
+                title="Delete the slides the last round added, and nothing else. Enabled only once a round has run, because it deletes by the id list that round recorded — never by guessing which slides look like a test."
+              >
+                Clean up the last round
+              </button>
+            </div>
+          </div>
+
+          <div class="run-group">
+            <div class="actions">
+              <label
+                title="Record every step of a run for a bug report. On while the add-in is being validated against real hosts; the run log carries it."
+                ><input type="checkbox" id="demo-trace" checked /> Verbose trace</label
+              >
+              <label
+                title="Picture EVERY slide the round adds, not just the first twelve. On by default: a slide that reads back empty is only PROBABLY empty until the host's own picture agrees, and that is the question rounds keep raising. Untick it for a slower host or a smaller file."
+                ><input type="checkbox" id="demo-shot-all" checked /> Picture every slide</label
+              >
+            </div>
+          </div>
+          <!-- The repair pass used to be described here. It does not need to be: it runs on
+               every run whether or not anyone read this, and when it does something the run's
+               own summary says so in the same words ("removed 2 slide(s)", "re-grouped 24
+               chart(s)"). A standing description of an automatic behaviour is read once and
+               then occupies the panel forever. docs/MANUAL.md keeps the long version. -->
+        </section>
+
+        <section class="section">
+          <h2>Automation (JSON)</h2>
+          <p class="hint">
+            Export the current chart as JSON, edit or generate it programmatically, and import it back — or paste an
+            array of configs and insert them all. Same schema as <code>npm run render</code>.
+          </p>
+          <textarea id="json-io" rows="5" spellcheck="false" aria-label="Chart configuration JSON"></textarea>
+          <div class="actions">
+            <button id="json-export">Export current</button>
+            <button id="json-import">Import</button>
+            <button id="json-insert-batch" disabled>Insert batch</button>
+            <button id="style-export">Export style</button>
+            <button id="style-import">Import style</button>
+            <button id="style-to-deck">Save style to deck</button>
+            <button id="style-from-deck">Use deck style</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- THE SLOW-INSERT OFFER, shown only when the estimate earns it.
+         The host draws shape by shape, and the cost per shape climbs with what
+         the slide already holds: the same chart that takes seconds on a blank
+         slide takes the better part of a minute on a full one. Nothing used to
+         say so, so a loaded slide made the pane look hung. The offer quotes both
+         waits rather than calling the new slide instant — it is not, and a
+         promise the insert cannot keep costs more than the wait does.
+
+         Inline, above the action bar, rather than a dialog: it interrupts the
+         press the user just made, and a modal for a speed hint would be worse
+         than the wait. It does gate this insert, because it is a question about
+         THIS chart — "Add here anyway" simply proceeds. -->
+    <div class="slow-offer" id="slow-offer" role="group" aria-live="polite" hidden>
+      <p class="slow-offer-text" id="slow-offer-text"></p>
+      <div class="slow-offer-row">
+        <button id="slow-offer-own" class="primary">Put it on its own slide</button>
+        <button id="slow-offer-here">Add here anyway</button>
+        <!-- Shown only when this host can rasterise AND the chart is not already
+             going in as a picture. A picture is one shape and one sync, so it
+             sidesteps the cost the sentence above describes — but it is not
+             editable in PowerPoint, which is why it is the third button and
+             never the default. -->
+        <button id="slow-offer-picture" hidden>Insert as a picture</button>
+      </div>
+    </div>
+
+    <!-- Sticky action bar — the primary Insert/Update is always reachable no
+         matter how far the pane has scrolled. -->
+    <footer class="action-bar">
+      <button id="insert" class="primary">Insert into slide</button>
+      <div class="more-wrap">
+        <button
+          id="more-actions"
+          class="more-btn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="More actions"
+          title="More actions"
+        >
+          ⋯
+        </button>
+        <div class="actions-menu" id="actions-menu" role="menu" hidden>
+          <button id="insert-new" role="menuitem" style="display: none">Insert as new</button>
+          <button id="load-selection" role="menuitem">Edit selected chart</button>
+          <button
+            id="explode"
+            role="menuitem"
+            disabled
+            title="Re-draw the selected picture chart as native, editable shapes"
+          >
+            Explode to native shapes
+          </button>
+          <button
+            id="same-scale"
+            role="menuitem"
+            disabled
+            title="Pin every value-axis chart in the deck to a shared scale"
+          >
+            Same scale (deck)
+          </button>
+          <button id="same-scale-sel" role="menuitem" disabled title="Pin the selected charts to a shared scale">
+            Same scale (selection)
+          </button>
+          <button id="download" role="menuitem">Download SVG</button>
+          <button id="download-png" role="menuitem" title="Rasterize the preview to a PNG image">Download PNG</button>
+          <button id="download-pdf" role="menuitem" title="Save the chart as a one-page PDF">Download PDF</button>
+          <button id="copy-link" role="menuitem" title="Copy a link that reopens this exact chart">
+            Copy chart link
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </body>
+</html>

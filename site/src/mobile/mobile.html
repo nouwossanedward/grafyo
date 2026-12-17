@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#00254c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Grafyo" />
+    <title>Grafyo Mobile</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="/grafyo/assets/icon-32-DnSyUbEI.png" />
+    <link rel="apple-touch-icon" href="/grafyo/assets/icon-192-CumK_H34.png" />
+    <script type="module" crossorigin src="/grafyo/assets/mobile-BJ8ZUYaJ.js"></script>
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/chart-uqshtJLm.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/svg-DGUKxr9E.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/i18n-Hrm5OjbJ.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/periods-BkIXiIgG.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/monthly-update-C-aO5CnU.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/account-ui-BnauQ3Sb.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/pptx-deck-UEmdmn1U.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/model-CB0roCCN.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/cloud-web-4aHzh_7Y.js">
+    <link rel="stylesheet" crossorigin href="/grafyo/assets/mobile-CBq8m9uj.css">
+  </head>
+  <body>
+    <header class="bar">
+      <button id="back" class="icon" aria-label="Back" title="Back" hidden>‹</button>
+      <h1 id="title" data-i18n-skip>Grafyo</h1>
+      <button id="sync" class="icon" aria-label="Sync now" title="Sync now" hidden>⟳</button>
+      <a id="account" class="icon" href="#/account" aria-label="Grafyo account" title="Grafyo account" hidden>●</a>
+    </header>
+    <p id="offline" class="offline" role="status" hidden>
+      Offline: your changes stay on this phone and are sent when the network returns.
+    </p>
+    <p id="note" class="note" role="status" data-i18n-skip></p>
+    <main id="view"></main>
+
+    <div id="present" class="present" hidden>
+      <div id="present-slide" class="present-slide" data-i18n-skip></div>
+      <div class="present-bar">
+        <button id="present-prev" aria-label="Previous" title="Previous">‹</button>
+        <span id="present-count" data-i18n-skip></span>
+        <button id="present-next" aria-label="Next" title="Next">›</button>
+        <button id="present-close" aria-label="Close" title="Close">✕</button>
+      </div>
+    </div>
+  </body>
+</html>

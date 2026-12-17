@@ -1,0 +1,1 @@
+import{_ as e}from"./pptx-deck-UEmdmn1U.js";var t=e(((e,t)=>{t.exports={}}));export default t();
