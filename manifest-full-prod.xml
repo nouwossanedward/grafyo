@@ -1,0 +1,527 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <Id>2ac08284-1ac0-42e9-94b0-b97c8ab4cc86</Id>
+  <!--
+    THIS IS NOT THE npm VERSION AND CANNOT BE. Office rejects a manifest
+    version below 1.0 outright ("unsupported version number less than 1.0"),
+    and package.json is on 0.x — so the two schemes are independent and this
+    one is maintained by hand.
+
+    BUMP IT ON EVERY RELEASE THAT CHANGES THIS FILE. It sat at 1.0.0.0 across
+    v0.4.0, v0.5.0 and v0.6.0 while the file itself changed, which is a real
+    hole rather than an untidiness: a centrally-deployed or sideloaded add-in
+    is refreshed on the strength of this number, so a manifest that changes
+    without it can go on serving the cached one. 1.0.1.0 is the first bump, for
+    v0.6.1 — the release whose entire content is a change to this file's
+    requirement set, and therefore exactly the release that must reach people.
+  -->
+  <Version>1.0.0.0</Version>
+  <ProviderName>Grafyo</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Grafyo Full option" />
+  <!--
+    THIS STRING IS STORE-FACING, and it promised "inserted as native, fully
+    editable PowerPoint shapes" with no qualifier until 2026-09-20.
+
+    On PowerPoint on the WEB that is not true of every chart, and the web is
+    where a certifier tests. A chart above DEMO_SHAPE_BUDGET (105 native shapes)
+    goes onto the slide as a picture instead — `wantsAutoPicture`, gated on
+    `isWebHost()`, so it happens on the web and nowhere else. Measured over the
+    25 samples the picker offers, two cross it: Tile map (122) and Area (111).
+    "Functionality does not match the offer description" is the ordinary
+    AppSource rejection, and this field IS part of the offer description.
+
+    The qualifier is about the HOST AND THE DENSITY, not about the build's age.
+    An earlier attempt at this in `docs/STORE-LISTING.md` qualified by build age
+    ("older builds get..."), which the 1.10 floor makes impossible: a build that
+    cannot draw the chart cannot install the add-in.
+
+    221 characters, under Microsoft's documented 250 for Description.
+    `docs/STORE-LISTING.md` carries the measurement and the matching listing
+    copy; `test/web-density-census.test.ts` re-derives the numbers so they
+    cannot go stale quietly.
+  -->
+  <Description DefaultValue="Grafyo with both packs, commercial and finance: charts, tables, sales analysis, pipeline, commissions, P&amp;L, closing and working capital, drawn as native, editable PowerPoint shapes." />
+  <IconUrl DefaultValue="https://nouwossanedward.github.io/grafyo/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://nouwossanedward.github.io/grafyo/assets/icon-64.png" />
+  <SupportUrl DefaultValue="https://github.com/nouwossanedward/grafyo" />
+
+  <Hosts>
+    <Host Name="Presentation" />
+  </Hosts>
+
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <!--
+        1.4 DRAWS A CHART; 1.8 IS WHERE ONE ARRIVES AS A CHART; 1.10 IS WHERE
+        EVERY CHART ARRIVES WHOLE. Raised 1.4 -> 1.8 and then 1.8 -> 1.10 on
+        2026-09-13, both deliberately, and this is the reasoning so nobody
+        lowers it back on reach grounds alone.
+
+        1.4 is what the shapes need (ShapeCollection.addGeometricShape / addLine
+        / addTextBox) and it is not enough. `Shape.group` needs 1.8, so below it
+        a chart lands as ~40 LOOSE SHAPES with nothing said about it. 1.10 adds
+        `Shape.rotation`, without which `addWedgeFan` and the arrowhead case
+        trace and return NOTHING: measured over the 123 shipped showcase charts,
+        18 lose ink below 1.10 and 9 lose their SUBJECT — every pie, every
+        doughnut, every sunburst and the radial-bar radar keep only their
+        labels. (`test/below-1-10-census.test.ts` re-derives those counts; it is
+        how the published figure was caught at 8 when it is 9.)
+
+        WHY THE FLOOR IS THE ONLY LEVER, which is the part that is easy to get
+        backwards. There is NO way to scope an add-in by platform:
+        `<Host Name="Presentation" />` means web + Windows + Mac + iPad as one
+        unit, and Microsoft says so outright — "You can't explicitly specify the
+        Office versions and builds or the platforms on which your add-in should
+        be installable". office-js#6658 is an open report from a publisher stuck
+        on exactly this, and it names the mechanism: Partner Center AUTO-DERIVES
+        the certified platform list from this Requirements block. Certification
+        policy 1120.3 then reads "Add-ins must work across all platforms that
+        support methods defined in the Requirements element... Add-ins must
+        support Office on web and Mac applications compatible with the APIs
+        specified in the manifest."
+
+        So a LOWER floor does not hedge. It ENLARGES the surface being
+        certified.
+
+        WHAT 1.10 COSTS, measured against Microsoft's update history on
+        2026-09-13: nothing on any serviced Microsoft 365 channel. 1.10 needs
+        Windows 2601 (19610.20002); Current is 2608 (20326.20144) and both
+        Monthly Enterprise and Semi-Annual Enterprise are on 2608/2607/2606.
+        Retail perpetual Office 2024 is on the same 2608 train. On Mac 1.10
+        needs 16.105 (13 Jan 2026) and the current release is 16.112.4 (10 Sep
+        2026) — and that page states "Only the most recently released version
+        listed below is supported", so the 16.96-16.104 band this excludes is
+        not a supported population at all.
+
+        WHAT 1.8 WAS COSTING, which is what moved the number. Below 1.10
+        `canRotate()` is false, and at a 1.8 floor the ONLY hosts that could
+        install and answer false were Mac 16.96-16.104 — the web reports 1.10,
+        every serviced Windows channel is past 2601, and volume-licensed/LTSC
+        (capped at 1.5) and iPad (capped at 1.1) cannot install at either floor.
+        That made the entire picture-fallback path Mac-only code on the one
+        platform this project has never measured. At 1.10 it is unreachable on
+        every host the manifest admits, so the certified platforms all run the
+        same path — the one measured across 425+ web rounds and one Windows
+        desktop reading.
+
+        An earlier version of this comment defended 1.8 on the grounds that
+        "the extra exclusion 1.10 would add is Mac 16.96-16.104, which is a live,
+        updating population". That was wrong on its own terms: a Mac that is
+        updating has long since passed 16.105, and Microsoft supports only the
+        newest. Kept here because the argument is the thing worth preserving.
+      -->
+      <Set Name="PowerPointApi" MinVersion="1.10" />
+    </Sets>
+  </Requirements>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?edition=full" />
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title" />
+            <Description resid="GetStarted.Description" />
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl" />
+          </GetStarted>
+          <!-- Ribbon actions that run without the pane (src/commands/commands.html). -->
+          <FunctionFile resid="Commands.Url" />
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="SSFCharts.Group">
+                <Label resid="Group.Label" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16" />
+                  <bt:Image size="32" resid="Icon.32" />
+                  <bt:Image size="80" resid="Icon.80" />
+                </Icon>
+                <Control xsi:type="Button" id="SSFCharts.OpenPane">
+                  <Label resid="OpenPane.Label" />
+                  <Supertip>
+                    <Title resid="OpenPane.Label" />
+                    <Description resid="OpenPane.Tooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16" />
+                    <bt:Image size="32" resid="Icon.32" />
+                    <bt:Image size="80" resid="Icon.80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url" />
+                  </Action>
+                </Control>
+                <Control xsi:type="Menu" id="SSFCharts.InsertMenu">
+                  <Label resid="Menu.Label" />
+                  <Supertip>
+                    <Title resid="Menu.Label" />
+                    <Description resid="Menu.Tooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16" />
+                    <bt:Image size="32" resid="Icon.32" />
+                    <bt:Image size="80" resid="Icon.80" />
+                  </Icon>
+                  <Items>
+                    <Item id="SSFCharts.Insert.stacked">
+                      <Label resid="Menu.stacked.Label" />
+                      <Supertip>
+                        <Title resid="Menu.stacked.Label" />
+                        <Description resid="Menu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.stacked" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.Insert.waterfall">
+                      <Label resid="Menu.waterfall.Label" />
+                      <Supertip>
+                        <Title resid="Menu.waterfall.Label" />
+                        <Description resid="Menu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.waterfall" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.Insert.mekko">
+                      <Label resid="Menu.mekko.Label" />
+                      <Supertip>
+                        <Title resid="Menu.mekko.Label" />
+                        <Description resid="Menu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.mekko" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.Insert.gantt">
+                      <Label resid="Menu.gantt.Label" />
+                      <Supertip>
+                        <Title resid="Menu.gantt.Label" />
+                        <Description resid="Menu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.gantt" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.Insert.pie">
+                      <Label resid="Menu.pie.Label" />
+                      <Supertip>
+                        <Title resid="Menu.pie.Label" />
+                        <Description resid="Menu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.pie" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.Insert.scatter">
+                      <Label resid="Menu.scatter.Label" />
+                      <Supertip>
+                        <Title resid="Menu.scatter.Label" />
+                        <Description resid="Menu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.scatter" />
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
+                <Control xsi:type="Menu" id="SSFCharts.ElementsMenu">
+                  <Label resid="ElementsMenu.Label" />
+                  <Supertip>
+                    <Title resid="ElementsMenu.Label" />
+                    <Description resid="ElementsMenu.Tooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16" />
+                    <bt:Image size="32" resid="Icon.32" />
+                    <bt:Image size="80" resid="Icon.80" />
+                  </Icon>
+                  <Items>
+                    <Item id="SSFCharts.El.harvey">
+                      <Label resid="El.harvey.Label" />
+                      <Supertip>
+                        <Title resid="El.harvey.Label" />
+                        <Description resid="ElementsMenu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.el.harvey" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.El.check">
+                      <Label resid="El.check.Label" />
+                      <Supertip>
+                        <Title resid="El.check.Label" />
+                        <Description resid="ElementsMenu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.el.check" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.El.flow">
+                      <Label resid="El.flow.Label" />
+                      <Supertip>
+                        <Title resid="El.flow.Label" />
+                        <Description resid="ElementsMenu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.el.flow" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.El.kpi">
+                      <Label resid="El.kpi.Label" />
+                      <Supertip>
+                        <Title resid="El.kpi.Label" />
+                        <Description resid="ElementsMenu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.el.kpi" />
+                      </Action>
+                    </Item>
+                    <Item id="SSFCharts.El.table">
+                      <Label resid="El.table.Label" />
+                      <Supertip>
+                        <Title resid="El.table.Label" />
+                        <Description resid="ElementsMenu.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.el.table" />
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
+                <Control xsi:type="Menu" id="Grafyo.ActionsMenu">
+                  <Label resid="ActionsMenu.Label" />
+                  <Supertip>
+                    <Title resid="ActionsMenu.Label" />
+                    <Description resid="ActionsMenu.Tooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16" />
+                    <bt:Image size="32" resid="Icon.32" />
+                    <bt:Image size="80" resid="Icon.80" />
+                  </Icon>
+                  <Items>
+                    <Item id="Grafyo.Action.check">
+                      <Label resid="Action.check.Label" />
+                      <Supertip>
+                        <Title resid="Action.check.Label" />
+                        <Description resid="Action.check.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>checkDeck</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="Grafyo.Action.monthly">
+                      <Label resid="Action.monthly.Label" />
+                      <Supertip>
+                        <Title resid="Action.monthly.Label" />
+                        <Description resid="Action.monthly.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.tab.report" />
+                      </Action>
+                    </Item>
+                    <Item id="Grafyo.Action.links">
+                      <Label resid="Action.links.Label" />
+                      <Supertip>
+                        <Title resid="Action.links.Label" />
+                        <Description resid="Action.links.Tooltip" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Icon.16" />
+                        <bt:Image size="32" resid="Icon.32" />
+                        <bt:Image size="80" resid="Icon.80" />
+                      </Icon>
+                      <Action xsi:type="ShowTaskpane">
+                        <TaskpaneId>Office.AutoShowTaskpaneWithDocument</TaskpaneId>
+                        <SourceLocation resid="Taskpane.Url.tab.links" />
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://nouwossanedward.github.io/grafyo/assets/icon-16.png" />
+        <bt:Image id="Icon.32" DefaultValue="https://nouwossanedward.github.io/grafyo/assets/icon-32.png" />
+        <bt:Image id="Icon.80" DefaultValue="https://nouwossanedward.github.io/grafyo/assets/icon-80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?edition=full" />
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/nouwossanedward/grafyo" />
+        <bt:Url id="Taskpane.Url.stacked" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?kind=stacked&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.waterfall" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?kind=waterfall&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.mekko" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?kind=mekko&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.gantt" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?kind=gantt&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.pie" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?kind=pie&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.scatter" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?kind=scatter&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.el.harvey" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=elements&amp;el=harvey&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.el.check" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=elements&amp;el=check&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.el.flow" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=elements&amp;el=flow&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.el.kpi" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=elements&amp;el=kpi&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.el.table" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=elements&amp;el=table&amp;edition=full" />
+        <bt:Url id="Commands.Url" DefaultValue="https://nouwossanedward.github.io/grafyo/src/commands/commands.html" />
+        <bt:Url id="Taskpane.Url.tab.report" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=report&amp;edition=full" />
+        <bt:Url id="Taskpane.Url.tab.links" DefaultValue="https://nouwossanedward.github.io/grafyo/src/taskpane/taskpane.html?tab=links&amp;edition=full" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Group.Label" DefaultValue="Grafyo Full option" />
+        <bt:String id="OpenPane.Label" DefaultValue="Insert chart" />
+        <bt:String id="GetStarted.Title" DefaultValue="Grafyo loaded" />
+        <bt:String id="Menu.Label" DefaultValue="Insert chart by type" />
+        <bt:String id="Menu.stacked.Label" DefaultValue="Column chart" />
+        <bt:String id="Menu.waterfall.Label" DefaultValue="Waterfall chart" />
+        <bt:String id="Menu.mekko.Label" DefaultValue="Mekko chart" />
+        <bt:String id="Menu.gantt.Label" DefaultValue="Gantt chart" />
+        <bt:String id="Menu.pie.Label" DefaultValue="Pie chart" />
+        <bt:String id="Menu.scatter.Label" DefaultValue="Scatter chart" />
+        <bt:String id="ElementsMenu.Label" DefaultValue="Insert element" />
+        <bt:String id="El.harvey.Label" DefaultValue="Harvey ball" />
+        <bt:String id="El.check.Label" DefaultValue="Checkbox" />
+        <bt:String id="El.flow.Label" DefaultValue="Process flow" />
+        <bt:String id="El.kpi.Label" DefaultValue="KPI tile" />
+        <bt:String id="El.table.Label" DefaultValue="Table from data" />
+        <bt:String id="ActionsMenu.Label" DefaultValue="Grafyo actions">
+          <bt:Override Locale="fr-FR" Value="Actions Grafyo" />
+          <bt:Override Locale="es-ES" Value="Acciones Grafyo" />
+          <bt:Override Locale="ar-SA" Value="إجراءات Grafyo" />
+        </bt:String>
+        <bt:String id="Action.check.Label" DefaultValue="Check the presentation">
+          <bt:Override Locale="fr-FR" Value="Vérifier la présentation" />
+          <bt:Override Locale="es-ES" Value="Revisar la presentación" />
+          <bt:Override Locale="ar-SA" Value="تدقيق العرض" />
+        </bt:String>
+        <bt:String id="Action.monthly.Label" DefaultValue="Monthly update">
+          <bt:Override Locale="fr-FR" Value="Mise à jour mensuelle" />
+          <bt:Override Locale="es-ES" Value="Actualización mensual" />
+          <bt:Override Locale="ar-SA" Value="التحديث الشهري" />
+        </bt:String>
+        <bt:String id="Action.links.Label" DefaultValue="Update Excel links">
+          <bt:Override Locale="fr-FR" Value="Actualiser les liaisons Excel" />
+          <bt:Override Locale="es-ES" Value="Actualizar vínculos de Excel" />
+          <bt:Override Locale="ar-SA" Value="تحديث روابط Excel" />
+        </bt:String>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="OpenPane.Tooltip" DefaultValue="Open the Grafyo pane to insert waterfall, Mekko and stacked charts as native shapes." />
+        <bt:String id="GetStarted.Description" DefaultValue="Find Grafyo on the Home tab and insert your first chart." />
+        <bt:String id="Menu.Tooltip" DefaultValue="Open Grafyo with this chart type preselected." />
+        <bt:String id="ElementsMenu.Tooltip" DefaultValue="Open Grafyo on the Elements tab to insert this element (Harvey ball, checkbox, process flow, KPI tile or table)." />
+        <bt:String id="ActionsMenu.Tooltip" DefaultValue="One-click actions on the whole presentation.">
+          <bt:Override Locale="fr-FR" Value="Actions en un clic sur toute la présentation." />
+          <bt:Override Locale="es-ES" Value="Acciones con un clic sobre toda la presentación." />
+          <bt:Override Locale="ar-SA" Value="إجراءات بنقرة واحدة على العرض كله." />
+        </bt:String>
+        <bt:String id="Action.check.Tooltip" DefaultValue="Find missing values, charts the monthly update cannot reach, Excel links left behind, charts without a title or source. Changes nothing.">
+          <bt:Override Locale="fr-FR" Value="Repère les valeurs manquantes, les graphiques hors de portée de la mise à jour mensuelle, les liaisons Excel en retard, les graphiques sans titre ni source. Ne modifie rien." />
+          <bt:Override Locale="es-ES" Value="Detecta valores que faltan, gráficos fuera del alcance de la actualización mensual, vínculos de Excel atrasados y gráficos sin título ni fuente. No cambia nada." />
+          <bt:Override Locale="ar-SA" Value="يكشف القيم الناقصة والرسوم التي لا يصلها التحديث الشهري وروابط Excel المتأخرة والرسوم بلا عنوان أو مصدر. لا يغيّر شيئًا." />
+        </bt:String>
+        <bt:String id="Action.monthly.Tooltip" DefaultValue="Open Grafyo on the monthly update of the report.">
+          <bt:Override Locale="fr-FR" Value="Ouvre Grafyo sur la mise à jour mensuelle du rapport." />
+          <bt:Override Locale="es-ES" Value="Abre Grafyo en la actualización mensual del informe." />
+          <bt:Override Locale="ar-SA" Value="يفتح Grafyo على التحديث الشهري للتقرير." />
+        </bt:String>
+        <bt:String id="Action.links.Tooltip" DefaultValue="Open Grafyo on the Excel links to bring tables and figures up to date.">
+          <bt:Override Locale="fr-FR" Value="Ouvre Grafyo sur les liaisons Excel pour mettre à jour tableaux et chiffres." />
+          <bt:Override Locale="es-ES" Value="Abre Grafyo en los vínculos de Excel para poner al día tablas y cifras." />
+          <bt:Override Locale="ar-SA" Value="يفتح Grafyo على روابط Excel لتحديث الجداول والأرقام." />
+        </bt:String>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

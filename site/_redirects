@@ -1,0 +1,4 @@
+# Grafyo Cloud (Cloudflare Pages): a publication is read at /p/<slug>.
+/p/*  /src/web/view  200
+/admin  /src/admin/admin  200
+/demo  /src/demo-site/demo  200

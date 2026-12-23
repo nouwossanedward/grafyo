@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grafyo Link</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script type="module" crossorigin src="/grafyo/assets/excel-Ym6G2rPr.js"></script>
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/modulepreload-polyfill-Dezn_h7o.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/scene-WyK-79o5.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/chart-BAn0Jcad.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/datasheet-C6CApslv.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/i18n-CQkK65Ca.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/periods-BnOVRv8d.js">
+    <link rel="stylesheet" crossorigin href="/grafyo/assets/datasheet-BNT8z2Dj.css">
+  </head>
+  <body>
+    <header class="pane-header">
+      <h1>Grafyo Link</h1>
+      <p class="tagline">Excel → Grafyo data bridge</p>
+    </header>
+
+    <section class="section">
+      <p class="hint">
+        Select a range (first row = categories, first column = series names), pick a chart type, and copy the generated
+        config. Paste it into the Grafyo <b>Automation</b> box in PowerPoint — re-run after the data changes to refresh
+        the chart. This is the sandbox-safe stand-in for a live spreadsheet link.
+      </p>
+      <label class="field"
+        >Chart type
+        <select id="kind">
+          <option value="auto" selected>Automatic</option>
+          <option value="stacked">Stacked</option>
+          <option value="clustered">Clustered</option>
+          <option value="stacked100">100%</option>
+          <option value="waterfall">Waterfall</option>
+          <option value="mekko">Mekko</option>
+          <option value="line">Line</option>
+          <option value="area">Area</option>
+          <option value="combo">Combo</option>
+          <option value="pie">Pie</option>
+          <option value="gantt">Gantt</option>
+        </select>
+      </label>
+      <label class="field">Title <input type="text" id="title" placeholder="optional" /></label>
+      <label class="field"> <input type="checkbox" id="transpose" /> Series run across the top row (transpose) </label>
+      <div class="actions">
+        <button id="generate" class="primary">Generate from selection</button>
+        <button id="copy">Copy</button>
+      </div>
+      <textarea id="output" rows="14" spellcheck="false" aria-label="Chart configuration JSON"></textarea>
+      <!-- A live region, because this line is the pane's only voice: Generated,
+           Failed and Copied all land here, and a screen-reader user who pressed
+           Copy heard nothing — a refused clipboard included. Same pair as the
+           PowerPoint pane's `#host-note`. -->
+      <p class="hint" id="note" role="status" aria-live="polite"></p>
+    </section>
+
+  </body>
+</html>

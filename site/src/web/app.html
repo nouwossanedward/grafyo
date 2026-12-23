@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grafyo Web</title>
+    <link rel="icon" href="/grafyo/assets/icon-32-DnSyUbEI.png" />
+    <script type="module" crossorigin src="/grafyo/assets/web-BicRVgBi.js"></script>
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/rolldown-runtime-aKtaBQYM.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/modulepreload-polyfill-Dezn_h7o.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/scene-WyK-79o5.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/chart-BAn0Jcad.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/svg-RSfd5wDi.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/samples-CbNkIyZi.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/jszip.min-DhiFe-R7.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/preload-helper-C0lsy9eG.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/i18n-CQkK65Ca.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/pptx-deck-y4-OmzMB.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/client-DbLDQaUR.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/periods-BnOVRv8d.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/values-BcRj7rrm.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/profile-WeOCsFr6.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/messages-B0OxCqg2.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/account-ui-CGwflRHb.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/gate-lSIy66IL.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/monthly-update-BRfFmYSH.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/table-CofR5_kz.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/xlsx-BdBZz-Fp.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/commentary-C4o1atc0.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/commentary-ui-DmV2G4FS.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/ai-guard-DaTt67kS.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/model-Ba432QMO.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/model-0PKvdIn3.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/assist-targets-CNXShlUs.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/cloud-web-DA9joJpE.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/fxp-AkvPiw6f.js">
+    <link rel="modulepreload" crossorigin href="/grafyo/assets/xml-check-AFhNU5UJ.js">
+    <link rel="stylesheet" crossorigin href="/grafyo/assets/assist-targets-DXw3Agj1.css">
+  </head>
+  <body>
+    <header class="web-header">
+      <div class="web-brand" data-i18n-skip><strong>Grafyo</strong> <span>Web</span></div>
+      <div class="web-project">
+        <select id="project-select" aria-label="Report" data-i18n-skip></select>
+        <button id="project-new" title="New report">New report</button>
+        <button id="project-rename">Rename</button>
+        <button id="project-delete">Delete</button>
+      </div>
+      <div class="web-files">
+        <button id="file-open">Open a .grafyo file</button>
+        <button id="file-save">Save as .grafyo</button>
+        <button id="export-pptx" class="primary">Export PowerPoint</button>
+        <button
+          id="export-pptx-native"
+          title="Charts as PowerPoint chart objects: the data can be edited in PowerPoint, without Grafyo."
+        >
+          PowerPoint charts
+        </button>
+        <input id="file-input" type="file" accept=".grafyo,application/json" hidden />
+      </div>
+      <a id="design-open" class="header-link" href="./design.html">Infographics and canvases</a>
+      <button id="collab-open" hidden>Share and publish</button>
+      <button id="account-open" hidden>Grafyo account</button>
+      <span id="presence" class="presence" role="status" hidden></span>
+      <select id="lang-select" class="web-lang"></select>
+    </header>
+    <main class="web-main">
+      <aside class="web-side">
+        <h2>Charts of the report</h2>
+        <ol id="chart-list" class="chart-list" data-i18n-skip></ol>
+        <div class="side-actions">
+          <button id="chart-add">New chart</button>
+          <button id="chart-duplicate">Duplicate</button>
+          <button id="chart-up" title="Move up" aria-label="Move up">↑</button>
+          <button id="chart-down" title="Move down" aria-label="Move down">↓</button>
+          <button id="chart-delete">Delete</button>
+        </div>
+        <h2>Every month</h2>
+        <div class="side-actions">
+          <button id="month-open" class="primary">Monthly update</button>
+          <button id="comment-open" class="primary">Commentaries</button>
+          <button id="sources-open">Data sources</button>
+          <button id="assistant-open">AI assistant</button>
+          <button id="scanner-open">Scan a chart</button>
+          <button id="deck-update-open">Update a PowerPoint</button>
+          <button id="deck-assemble-open">Assemble a presentation</button>
+        </div>
+        <p id="web-note" class="web-note" role="status" aria-live="polite"></p>
+        <p class="web-legal" data-i18n-skip>© 2026 Mawuli Comlan NOUWOSSAN. All rights reserved.</p>
+      </aside>
+      <section class="web-editor">
+        <iframe id="editor" title="Chart editor" src="../taskpane/taskpane.html?embed=1"></iframe>
+      </section>
+    </main>
+    <dialog id="deck-assemble" class="web-panel collab">
+      <h2>Assemble a presentation</h2>
+      <div id="deck-assemble-body"></div>
+      <div class="actions"><button id="deck-assemble-close">Close</button></div>
+    </dialog>
+    <dialog id="deck-update" class="web-panel collab">
+      <h2>Update a PowerPoint</h2>
+      <div id="deck-update-body"></div>
+      <div class="actions"><button id="deck-update-close">Close</button></div>
+    </dialog>
+    <dialog id="scanner" class="web-panel collab">
+      <h2>Scan a chart</h2>
+      <div id="scanner-body"></div>
+      <div class="actions"><button id="scanner-close">Close</button></div>
+    </dialog>
+    <dialog id="assistant" class="web-panel collab">
+      <h2>AI assistant</h2>
+      <div id="assistant-body"></div>
+      <div class="actions"><button id="assistant-close">Close</button></div>
+    </dialog>
+    <dialog id="sources" class="web-panel collab">
+      <h2>Data sources</h2>
+      <div id="sources-body"></div>
+      <div class="actions"><button id="sources-close">Close</button></div>
+    </dialog>
+    <dialog id="collab" class="web-panel collab">
+      <h2>Share and publish</h2>
+      <div id="collab-body"></div>
+      <div class="actions"><button id="collab-close">Close</button></div>
+    </dialog>
+    <dialog id="panel" class="web-panel">
+      <h2 id="panel-title"></h2>
+      <div id="panel-body"></div>
+      <div class="side-actions">
+        <button id="panel-apply" class="primary"></button>
+        <button id="panel-close">Close</button>
+      </div>
+    </dialog>
+    <dialog id="ask" class="web-panel">
+      <form method="dialog">
+        <p id="ask-text"></p>
+        <input id="ask-value" type="text" aria-label="Name" />
+        <div class="side-actions">
+          <button id="ask-ok" value="ok" class="primary">OK</button>
+          <button value="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

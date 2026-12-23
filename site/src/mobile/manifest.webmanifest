@@ -1,0 +1,16 @@
+{
+  "name": "Grafyo Mobile",
+  "short_name": "Grafyo",
+  "description": "Grafyo reports on the phone: read, enter the month's figures, present.",
+  "lang": "fr",
+  "start_url": "./mobile.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#00254c",
+  "icons": [
+    { "src": "../../assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../../assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
